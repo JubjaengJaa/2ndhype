@@ -1,0 +1,254 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in-out forwards; }
+
+        .carousel-container {
+            scroll-behavior: smooth;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .carousel-container::-webkit-scrollbar {
+            display: none;
+        }
+        .carousel-item {
+            scroll-snap-align: center;
+            transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
+            opacity: 0.7;
+        }
+        .carousel-item.active {
+            transform: scale(1.05);
+            opacity: 1;
+        }
+        #deals-content {
+            transition: all 0.3s ease-in-out;
+        }
+
+        #full-banner-carousel {
+            transition: transform 0.5s ease-in-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+
+    <header class="bg-white shadow-lg border-b border-gray-200 sticky top-0 z-40">
+        <div class="container mx-auto px-4 flex items-center justify-between h-24">
+            <div class="flex-shrink-0" style="width: 170px;">
+                <a href="{% url 'Showpage_random' %}">
+                    <img src="{% static 'image/2logo.png' %}" alt="Description" style="height: 70px; width: 170px;">
+                </a>
+            </div>
+            <div class="flex-grow flex justify-center px-4">
+                <form method="get" class="flex flex-grow justify-center gap-2 max-w-md">
+                    <input type="text" name="query" value="{{ request.GET.query }}"
+                           placeholder="Search..."
+                           class="border border-gray-300 p-2 w-full rounded-full focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+                    <button type="submit"
+                            class="bg-black text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-amber-900 flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
+            <div class="flex-shrink-0 flex justify-end" style="width: 280px;">
+                <div class="hidden md:flex items-center space-x-4">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'Userprofile' %}" class="bg-black text-white px-4 py-2 rounded-3xl hover:bg-amber-950 inline-flex items-center gap-x-2 whitespace-nowrap">Welcome, {{ user.username }}</a>
+                        <span class="text-gray-300">|</span>
+                        <form action="{% url 'logout' %}" method="post" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="text-gray-700 hover:text-black-600 hover:underline">Log Out</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}"
+                           class="bg-black text-white px-4 py-2 rounded-3xl hover:bg-amber-950 inline-flex items-center gap-x-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-5.5-2.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM10 12a5.99 5.99 0 0 0-4.793 2.39A6.483 6.483 0 0 0 10 16.5a6.483 6.483 0 0 0 4.793-2.11A5.99 5.99 0 0 0 10 12Z" clip-rule="evenodd" /></svg>
+                            <span>Log In</span>
+                        </a>
+                        <span>|</span>
+                        <a href="{% url 'register' %}" class="bg-black text-white px-4 py-2 rounded-3xl hover:bg-amber-950 inline-flex items-center gap-x-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path d="M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6.25 8.75a.75.75 0 0 0-1.5 0v1.5h-1.5a.75.75 0 0 0 0 1.5h1.5v1.5a.75.75 0 0 0 1.5 0v-1.5h1.5a.75.75 0 0 0 0-1.5h-1.5v-1.5Z" /><path d="M3.105 14.868a6.953 6.953 0 0 1 1.423-.924l.02-.012a8.038 8.038 0 0 1 7.23 0l.02.012a6.953 6.953 0 0 1 1.423.924A8.982 8.982 0 0 1 18 18.75a.75.75 0 0 1-1.5 0A7.482 7.482 0 0 0 12.25 12a7.482 7.482 0 0 0-4.25 6.75a.75.75 0 0 1-1.5 0A8.982 8.982 0 0 1 3.105 14.868Z" /></svg>
+                            <span>Register</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto p-4">
+        <div class="py-2 flex items-center gap-3 overflow-x-auto">
+            <a href="{% url 'Showpage' %}" class="inline-flex items-center gap-x-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors
+                {% if not selected_collection %} bg-amber-950 text-white shadow-sm {% else %} bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 {% endif %}">
+                All
+            </a>
+            {% for c in collections %}
+            <a href="?collection={{ c.id }}" class="inline-flex items-center gap-x-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors
+                {% if selected_collection == c.id|stringformat:'s' %} bg-amber-950 text-white shadow-sm {% else %} bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 {% endif %}">
+                <span>{{ c.name }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="w-full bg-white my-8">
+        <div class="relative overflow-x-hidden rounded-2xl container mx-auto">
+            <div id="full-banner-carousel" class="flex">
+                <div class="full-banner-item flex-shrink-0 w-full"><a href="#"><img src="{% static 'image/1(2).png' %}" class="w-full h-auto object-contain"></a></div>
+                <div class="full-banner-item flex-shrink-0 w-full"><a href="#"><img src="{% static 'image/2(2).png' %}" class="w-full h-auto object-contain"></a></div>
+                <div class="full-banner-item flex-shrink-0 w-full"><a href="#"><img src="{% static 'image/3(2).png' %}" class="w-full h-auto object-contain"></a></div>
+                <div class="full-banner-item flex-shrink-0 w-full"><a href="#"><img src="{% static 'image/4(2).png' %}" class="w-full h-auto object-contain"></a></div>
+                <div class="full-banner-item flex-shrink-0 w-full"><a href="#"><img src="{% static 'image/5(2).png' %}" class="w-full h-auto object-contain"></a></div>
+                <div class="full-banner-item flex-shrink-0 w-full"><a href="#"><img src="{% static 'image/6(2).png' %}" class="w-full h-auto object-contain"></a></div>
+                <div class="full-banner-item flex-shrink-0 w-full"><a href="#"><img src="{% static 'image/7(2).png' %}" class="w-full h-auto object-contain"></a></div>
+            </div>
+            <button id="prev-full-banner" class="absolute top-1/2 left-4 transform -translate-y-1/2 bg-white/70 hover:bg-white p-2 rounded-full shadow-md z-10"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
+            <button id="next-full-banner" class="absolute top-1/2 right-4 transform -translate-y-1/2 bg-white/70 hover:bg-white p-2 rounded-full shadow-md z-10"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
+        </div>
+    </div>
+
+    <div class="container mx-auto p-4">
+        <div class="flex flex-col md:flex-row gap-8">
+
+            <main class="flex-grow">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {% if products %}
+                        {% for product in products %}
+                            <a href="{% url 'product_detail' product.id %}"
+                               class="group product-card bg-white overflow-hidden border animate-fade-in block rounded-3xl shadow-lg
+                                      transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-2">
+                                <div class="p-2 relative">
+                                    {% if forloop.counter <= 3 %}
+                                        <div class="absolute top-4 left-4 bg-black text-white text-xs font-bold px-2 py-1 rounded-full z-10">NEW!</div>
+                                    {% endif %}
+                                    {% if product.image %}
+                                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-64 object-cover rounded-3xl overflow-hidden">
+                                    {% else %}
+                                        <img src="{% static 'image/no-image.png' %}" alt="No Image" class="w-full h-48 object-cover rounded-3xl overflow-hidden">
+                                    {% endif %}
+                                </div>
+                                <div class="px-4 pb-4 space-y-2 ">
+                                    <h2 class="product-title text-base font-bold text-gray-800 leading-tight group-hover:text-amber-950 transition-colors duration-300">{{ product.name }}</h2>
+                                    <p class="text-xs text-gray-500">
+                                        {% if product.brand %}{{ product.brand }}{% endif %}
+                                        {% if product.size %} | {{ product.size }}{% endif %}
+                                    </p>
+                                    <div class="flex items-center text-sm text-gray-500">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1"><path d="M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /><path fill-rule="evenodd" d="M.664 10.59a1.651 1.651 0 0 1 0-1.186A10.004 10.004 0 0 1 10 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0 1 10 17c-4.257 0-7.893-2.66-9.336-6.41ZM14 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" clip-rule="evenodd" /></svg>
+                                        <span>{{ product.views }} views</span>
+                                    </div>
+                                    <div class="flex justify-between items-baseline pt-1">
+                                        <p class="text-gray-800 text-lg font-extrabold">฿{{ product.price|floatformat:0 }}</p>
+                                        {% if product.price_percentage_diff is not None %}
+                                            {% if product.price_percentage_diff > 0 %}
+                                                <p class="text-red-500 text-xs">More expensive by {{ product.price_percentage_diff }}%</p>
+                                            {% elif product.price_percentage_diff < 0 %}
+                                                <p class="text-green-500 text-xs">Cheaper by{{ product.price_percentage_diff|slice:'1:' }}%</p>
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-gray-500 text-center col-span-full">❌ No products available.</p>
+                    {% endif %}
+                </div>
+            </main>
+
+            <aside class="w-full md:w-64 flex-shrink-0">
+                <form method="get" class="bg-white p-6 rounded-3xl border border-gray-200 space-y-4">
+                    <h3 class="text-lg font-bold text-gray-800">Filter Products</h3>
+                    <div class="flex flex-col">
+                        <label for="collection-select" class="mb-1 text-sm font-medium text-gray-700">Collection</label>
+                        <select name="collection" id="collection-select" class="border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-800 focus:border-transparent">
+                           <option value="">All</option>
+                           {% for c in collections %}<option value="{{ c.id }}" {% if selected_collection == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="brand-select" class="mb-1 text-sm font-medium text-gray-700">Brand</label>
+                        <select name="brand" id="brand-select" class="border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-800 focus:border-transparent">
+                           <option value="">All</option>
+                           {% for b in brands %}<option value="{{ b }}" {% if selected_brand == b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="sort-select" class="mb-1 text-sm font-medium text-gray-700">Sort By</label>
+                        <select name="sort" id="sort-select" class="border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-800 focus:border-transparent">
+                           <option value="">Default</option>
+                           <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                           <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                           <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="price_min" class="mb-1 text-sm font-medium text-gray-700">Minimum Price</label>
+                        <input type="number" name="price_min" id="price_min" placeholder="฿" value="{{ price_min }}" class="border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-800 focus:border-transparent">
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="price_max" class="mb-1 text-sm font-medium text-gray-700">Maximum Price</label>
+                        <input type="number" name="price_max" id="price_max" placeholder="฿" value="{{ price_max }}" class="border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-800 focus:border-transparent">
+                    </div>
+                    <button type="submit" class="bg-amber-950 text-white font-bold py-2 px-5 rounded-3xl hover:bg-black w-full justify-center inline-flex items-center gap-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path d="M2.628 1.601C5.028 1.206 7.49 1 10 1s4.973.206 7.372.601a.75.75 0 0 1 .628.74v2.288a2.25 2.25 0 0 1-.659 1.59l-4.682 4.683a2.25 2.25 0 0 0-.659 1.59v3.037c0 .684-.31 1.33-.844 1.757l-1.937 1.55A.75.75 0 0 1 8 18.25v-5.757a2.25 2.25 0 0 0-.659-1.59L2.659 6.22A2.25 2.25 0 0 1 2 4.629V2.34a.75.75 0 0 1 .628-.74Z" /></svg>
+                        <span>Filter Products</span>
+                    </button>
+                </form>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Full-Width Banner Carousel Logic
+            const fullCarousel = document.getElementById('full-banner-carousel');
+            const prevBtn = document.getElementById('prev-full-banner');
+            const nextBtn = document.getElementById('next-full-banner');
+            if (fullCarousel && prevBtn && nextBtn) {
+                const items = fullCarousel.querySelectorAll('.full-banner-item');
+                const totalItems = items.length;
+                let currentIndex = 0;
+                let autoSlideInterval;
+                function updateCarousel() {
+                    fullCarousel.style.transform = `translateX(-${currentIndex * 100}%)`;
+                }
+                function startAutoSlide() {
+                    autoSlideInterval = setInterval(() => {
+                        currentIndex = (currentIndex + 1) % totalItems;
+                        updateCarousel();
+                    }, 4000);
+                }
+                function resetAutoSlide() {
+                    clearInterval(autoSlideInterval);
+                    startAutoSlide();
+                }
+                nextBtn.addEventListener('click', () => {
+                    currentIndex = (currentIndex + 1) % totalItems;
+                    updateCarousel();
+                    resetAutoSlide();
+                });
+                prevBtn.addEventListener('click', () => {
+                    currentIndex = (currentIndex - 1 + totalItems) % totalItems;
+                    updateCarousel();
+                    resetAutoSlide();
+                });
+                startAutoSlide();
+            }
+        });
+    </script>
+</body>
+</html>

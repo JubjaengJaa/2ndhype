@@ -1,0 +1,64 @@
+{% load static %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   
+    <link href="https://unpkg.com/tailwindcss@^1.0/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in-out forwards; }
+        .product-card:hover { transform: scale(1.05) translateY(-3px); }
+        .bg-amber-950 { background-color: #451a03; }
+    </style>
+</head>
+
+
+
+
+<a href="{% url 'product_detail' product.id %}"
+   class="group product-card bg-white overflow-hidden border animate-fade-in block rounded-3xl shadow-lg 
+          transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-2">
+    
+    <div class="p-2 relative"> 
+        {% comment %} 
+            เพิ่ม Logic สำหรับแสดงป้าย "NEW!" เหมือนกับในตัวอย่าง
+            (ต้องแน่ใจว่าตัวแปร 'forloop.counter' ถูกส่งมาเมื่อ include ในลูป)
+        {% endcomment %}
+        {% if forloop.counter <= 3 %}
+    
+        {% endif %}
+
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-64 object-cover rounded-3xl overflow-hidden">
+        {% else %}
+            <img src="{% static 'image/no-image.png' %}" alt="No Image" class="w-full h-48 object-cover rounded-3xl overflow-hidden">
+        {% endif %}
+    </div>
+    
+    <div class="px-4 pb-4 space-y-2"> 
+        <h2 class="product-title text-base font-bold text-gray-800 leading-tight group-hover:text-amber-950 transition-colors duration-300">{{ product.name }}</h2>
+        <p class="text-xs text-gray-500">
+            {% if product.brand %}{{ product.brand }}{% endif %}
+            {% if product.size %} | {{ product.size }}{% endif %}
+        </p>
+        <div class="flex items-center text-sm text-gray-500">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1"><path d="M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /><path fill-rule="evenodd" d="M.664 10.59a1.651 1.651 0 0 1 0-1.186A10.004 10.004 0 0 1 10 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0 1 10 17c-4.257 0-7.893-2.66-9.336-6.41ZM14 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" clip-rule="evenodd" /></svg>
+            <span>{{ product.views }} views</span>
+        </div>
+        <div class="flex justify-between items-baseline pt-1">
+            <p class="text-gray-800 text-lg font-extrabold">฿{{ product.price|floatformat:0 }}</p>
+            {% if product.price_percentage_diff is not None %}
+                {% if product.price_percentage_diff > 0 %}
+                    <p class="text-red-500 text-xs">แพงกว่า {{ product.price_percentage_diff }}%</p>
+                {% elif product.price_percentage_diff < 0 %}
+                    <p class="text-green-500 text-xs">ถูกกว่า {{ product.price_percentage_diff|slice:'1:' }}%</p>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</a>

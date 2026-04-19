@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name = "viewport" content="width=device-width, initial-scale=1.0">
+    <title>NongJubjaeng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0);}
+        } 
+        .animate-fade-in { animation: fadeIn 0.5s ease-in-out forwards;}
+
+        .carousel-container { 
+            scroll-behavior: smooth;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .carousel-container::-webkit-scrollbar {
+            display: none;
+        }
+        .carousel-item {
+            scroll-snap-align: center;
+            transition: transforn 0.5 ease-in-out , opacity 0.5s ease-in-out; 
+            opacity: 0.7;
+        }
+        .carousel-item.active {
+            transform: scale(1.05);
+            opacity: 1;
+        }
+        #deals-content { 
+            transition: all 0.3s ease-in-out
+        }
+
+        #full-banner-carousel {
+            transition: all 0.3s ease-in-out;
+        }
+
+        #full-banner-carousel {
+            transition: transform 0.5s ease-in-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    
+    <header class="bg-white shadow-lg border-lg border-b border-gray-200 sticky top-0 z-40">
+        <div class="container mx-auto px-4 flex items-center justify-between h-24">
+            <a href="{% url 'showpage_random' %}">
+                <img src=" {% static 'image/2logo.png'  %}"
+            </a>
+        </div>
+    </header>
+</body>

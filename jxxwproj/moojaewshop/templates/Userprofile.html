@@ -1,0 +1,392 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Products - {{ user.username }}</title>
+    <link href="https://unpkg.com/tailwindcss@^1.0/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in-out forwards; }
+        .product-card:hover { transform: scale(1.05) translateY(-3px); }
+        .bg-amber-950 { background-color: #451a03; }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <header class="bg-white shadow-lg border-b border-gray-200 sticky top-0 z-40">
+        <div class="container mx-auto p-4">
+            <div class="flex items-center justify-between gap-4">
+                <a href="{% url 'Showpage' %}">
+                    <img src="{% static 'image/2logo.png' %}" alt="Description" style="height: 70px; width: 170px;">
+                </a>
+                <form method="get" class="flex flex-grow justify-center gap-2 max-w-md">
+                    <input type="text" name="query" value="{{ request.GET.query }}"
+                           placeholder="Search..."
+                           class="border border-gray-300 p-2 w-full rounded-full focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+                    <button type="submit"
+                            class="bg-black text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-amber-900 flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                        </svg>
+                    </button>
+                </form>
+                <div class="hidden md:flex items-center space-x-4 flex-shrink-0">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'Userprofile' %}" class="bg-black text-white px-4 py-2 rounded-3xl hover:bg-amber-950 inline-flex items-center gap-x-2 ">Welcome, {{ user.username }}</a>
+                        <span class="text-gray-300">|</span>
+                        <form action="{% url 'logout' %}" method="post" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="text-gray-700 hover:text-black-600 hover:underline">Log Out</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="bg-black text-white px-4 py-2 rounded-3xl hover:bg-amber-950 inline-flex items-center gap-x-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-5.5-2.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM10 12a5.99 5.99 0 0 0-4.793 2.39A6.483 6.483 0 0 0 10 16.5a6.483 6.483 0 0 0 4.793-2.11A5.99 5.99 0 0 0 10 12Z" clip-rule="evenodd" />
+                            </svg>
+                            <span>Log In</span>
+                        </a>
+                        <span>|</span>
+                        <a href="{% url 'register' %}" class="bg-black text-white px-4 py-2 rounded-3xl hover:bg-amber-950 inline-flex items-center gap-x-2">
+                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path d="M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6.25 8.75a.75.75 0 0 0-1.5 0v1.5h-1.5a.75.75 0 0 0 0 1.5h1.5v1.5a.75.75 0 0 0 1.5 0v-1.5h1.5a.75.75 0 0 0 0-1.5h-1.5v-1.5Z" /><path d="M3.105 14.868a6.953 6.953 0 0 1 1.423-.924l.02-.012a8.038 8.038 0 0 1 7.23 0l.02.012a6.953 6.953 0 0 1 1.423.924A8.982 8.982 0 0 1 18 18.75a.75.75 0 0 1-1.5 0A7.482 7.482 0 0 0 12.25 12a7.482 7.482 0 0 0-4.25 6.75a.75.75 0 0 1-1.5 0A8.982 8.982 0 0 1 3.105 14.868Z" /></svg>
+                            <span>Register</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+ 
+<div class="container mx-auto p-4 sm:p-6 lg:p-8">
+    </div>
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <div class="p-6 mb-8 flex items-center gap-6">
+    <div class="flex-shrink-0">
+        <div class="w-16 h-16 bg-pink-100 text-amber-800 rounded-full flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8">
+                <path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z" clip-rule="evenodd" />
+            </svg>
+        </div>
+    </div>
+    <div class="flex-grow grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+        <div>
+            <span class="text-xs font-medium text-gray-500">Username</span>
+            <div class="flex items-center mt-1">
+                
+                <p class="text-base font-bold text-gray-800">{{ user.username }}</p>
+            </div>
+        </div>
+
+        <div>
+            <span class="text-xs font-medium text-gray-500">First Name</span>
+            <div class="flex items-center mt-1">
+                
+                <p class="text-base font-bold text-gray-800">{{ user.firstname }}</p>
+            </div>
+        </div>
+
+        <div>
+            <span class="text-xs font-medium text-gray-500">Last Name</span>
+            <div class="flex items-center mt-1">
+                
+                <p class="text-base font-bold text-gray-800">{{ user.lastname }}</p>
+            </div>
+        </div>
+
+        <div>
+            <span class="text-xs font-medium text-gray-500">E-mail</span>
+            <div class="flex items-center mt-1">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5 mr-2 text-gray-400">
+                  <path d="M3 4a2 2 0 0 0-2 2v1.161l8.441 4.221a1.25 1.25 0 0 0 1.118 0L19 7.162V6a2 2 0 0 0-2-2H3Z" />
+                  <path d="M19 8.839 10.772 13.1a2.75 2.75 0 0 1-2.544 0L1 8.839V14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.839Z" />
+                </svg>
+                <p class="text-base font-bold text-gray-800">{{ user.email }}</p>
+            </div>
+        </div>
+        
+    </div>
+</div>
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold">สินค้าของ {{ user.username }}</h1>
+            {% if user.is_authenticated %}
+                <button id="openPopupBtn"
+                        class="bg-amber-950 text-white text-3xl w-12 h-12 rounded-full
+                               hover:bg-black flex items-center justify-center shadow-lg">
+                    +
+                </button>
+            {% endif %}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {% for product in products %}
+                <div class="group product-card bg-white overflow-hidden border border-amber-900 animate-fade-in block rounded-3xl shadow-lg 
+                            transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-2">
+                    
+                    <div class="p-2 relative"> 
+                        <a href="{% url 'product_detail' product.id %}">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-64 object-cover rounded-3xl overflow-hidden">
+                            {% else %}
+                                <img src="{% static 'image/no-image.png' %}" alt="No Image" class="w-full h-48 object-cover rounded-3xl overflow-hidden">
+                            {% endif %}
+                        </a>
+                    </div>
+                    
+                    <div class="px-4 pb-4 space-y-2 flex flex-col flex-grow">
+                        <div class="flex-grow">
+                            <h2 class="product-title text-base font-bold text-gray-800 leading-tight transition-colors duration-300">
+                                <a href="{% url 'product_detail' product.id %}" class="group-hover:text-pink-600">
+                                    {{ product.name }}
+                                </a>
+                            </h2>
+                            <p class="text-xs text-gray-500">
+                                {% if product.brand %}{{ product.brand }}{% endif %}
+                                {% if product.size %} | {{ product.size }}{% endif %}
+                            </p>
+                            <div class="flex items-center text-sm text-gray-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1"><path d="M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /><path fill-rule="evenodd" d="M.664 10.59a1.651 1.651 0 0 1 0-1.186A10.004 10.004 0 0 1 10 3c4.257 0-7.893 2.66-9.336-6.41.147.381.146.804 0 1.186A10.004 10.004 0 0 1 10 17c-4.257 0-7.893-2.66-9.336-6.41ZM14 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" clip-rule="evenodd" /></svg>
+                                <span>{{ product.views }} views</span>
+                            </div>
+                            <div class="flex justify-between items-baseline pt-1">
+                                <p class="text-gray-800 text-lg font-extrabold">฿{{ product.price|floatformat:0 }}</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 mt-4 border-t border-gray-100 flex justify-between items-center">
+                            <button onclick="openEditPopup({{ product.id }})" 
+                                    class="bg-gray-100 text-gray-600 w-9 h-9 rounded-lg flex items-center justify-center hover:bg-blue-100 hover:text-blue-600 transition"
+                                    title="Edit Product">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z" />
+                                </svg>
+                            </button>
+                            <form method="post" action="{% url 'delete_product' product.pk %}"
+                                 onsubmit="return confirm('คุณแน่ใจหรือไม่ว่าต้องการลบสินค้านี้? การกระทำนี้ไม่สามารถย้อนกลับได้');">
+    {% csrf_token %}
+                                {% csrf_token %}
+                                <button type="submit" 
+                                        class="bg-red-600 text-white w-8 h-8 rounded-full 
+                                               flex items-center justify-center 
+                                               hover:bg-red-700 transition duration-150 shadow-md"
+                                        title="Delete Product">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
+                                        <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 0 0 6 3.75v.443c-.795.077-1.58.275-2.314.545a.75.75 0 0 0-.61.583l-.75 7.5A2.75 2.75 0 0 0 4.75 17h10.5a2.75 2.75 0 0 0 2.682-2.399l-.75-7.5a.75.75 0 0 0-.61-.583c-.734-.27-1.519-.468-2.314-.545V3.75A2.75 2.75 0 0 0 11.25 1h-2.5ZM10 4.25a.75.75 0 0 1 .75.75v8.5a.75.75 0 0 1-1.5 0v-8.5a.75.75 0 0 1 .75-.75ZM7.5 4.25a.75.75 0 0 1 .75.75v8.5a.75.75 0 0 1-1.5 0v-8.5a.75.75 0 0 1 .75-.75Zm5 0a.75.75 0 0 1 .75.75v8.5a.75.75 0 0 1-1.5 0v-8.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-gray-500 text-center col-span-full mt-10">❌ คุณยังไม่ได้ลงขายสินค้า</p>
+            {% endfor %}
+        </div>
+    </div> 
+
+    <div id="popup" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 w-full max-w-lg shadow-lg relative">
+    <button id="closePopupBtn" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors">&times;</button>
+    
+    <h2 class="text-2xl font-bold text-gray-800 mb-2">Add Product</h2>
+    <p class="text-gray-500 mb-6">Fill in the product details below.</p>
+
+    <form method="post" action="{% url 'add_product' %}" enctype="multipart/form-data" class="space-y-5">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <input type="text" name="name" placeholder="Product Name" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent" required>
+            <input type="text" name="brand" placeholder="Brand" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <input type="text" name="color" placeholder="Color" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+            <input type="text" name="size" placeholder="Size" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+        </div>
+
+        <input type="url" name="external_link" placeholder="External Link (e.g., https://...)" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <input type="number" step="0.01" name="price" placeholder="Price" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent" required>
+            <input type="number" name="quantity" placeholder="Quantity" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent" required>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <select name="collection" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+                <option value="">Select Collection</option>
+                {% for c in collections %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="condition" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+                <option value="GOOD" selected>Good Condition</option>
+                <option value="DEFECTIVE">Has Defects</option>
+            </select>
+        </div>
+
+        <textarea name="description" placeholder="Description" rows="3" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"></textarea>
+        
+        <div>
+            <label for="file-upload" class="w-full flex items-center justify-center p-3 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span class="text-sm font-medium text-gray-500">Upload Image</span>
+            </label>
+            <input id="file-upload" type="file" name="image" class="hidden">
+        </div>
+
+        <button type="submit" class="w-full bg-black border-black text-white py-3 rounded-lg font-semibold hover:bg- transition-all duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:ring-offset-2">
+            Save Product
+        </button>
+    </form>
+</div>
+    </div>
+        
+    <div id="editPopup" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl p-8 w-full max-w-lg shadow-lg relative animate-fade-in">
+        <button id="closeEditPopupBtn" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors">&times;</button>
+        
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Edit Product</h2>
+        <p class="text-gray-500 mb-6">Update the product details below.</p>
+
+        <form id="editProductForm" method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            <div>
+                <label for="edit-name" class="block text-sm font-medium text-gray-700 mb-1">Product Name</label>
+                <input type="text" id="edit-name" name="name" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div>
+                    <label for="edit-brand" class="block text-sm font-medium text-gray-700 mb-1">Brand</label>
+                    <input type="text" id="edit-brand" name="brand" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="edit-color" class="block text-sm font-medium text-gray-700 mb-1">Color</label>
+                    <input type="text" id="edit-color" name="color" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label for="edit-size" class="block text-sm font-medium text-gray-700 mb-1">Size</label>
+                    <input type="text" id="edit-size" name="size" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label for="edit-price" class="block text-sm font-medium text-gray-700 mb-1">Price (฿)</label>
+                    <input type="number" step="0.01" id="edit-price" name="price" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                </div>
+                <div>
+                    <label for="edit-quantity" class="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                    <input type="number" id="edit-quantity" name="quantity" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                 <div>
+                    <label for="edit-collection" class="block text-sm font-medium text-gray-700 mb-1">Collection</label>
+                    <select id="edit-collection" name="collection" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Select Collection</option>
+                        {% for c in collections %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                 <div>
+                    <label for="edit-condition" class="block text-sm font-medium text-gray-700 mb-1">Condition</label>
+                    <select id="edit-condition" name="condition" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="GOOD">Good Condition</option>
+                        <option value="DEFECTIVE">Has Defects</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label for="edit-external_link" class="block text-sm font-medium text-gray-700 mb-1">External Link</label>
+                <input type="url" id="edit-external_link" name="external_link" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+
+            <div>
+                <label for="edit-description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea id="edit-description" name="description" rows="3" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+            </div>
+            
+            <div>
+                <label for="edit-image-upload" class="block text-sm font-medium text-gray-700 mb-1">Change Image (Optional)</label>
+                <input id="edit-image-upload" type="file" name="image" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+            </div>
+
+            <button type="submit" class="w-full flex justify-center bg-black text-white py-3 px-6 rounded-lg font-semibold text-lg hover:bg-amber-950 transition duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                Save Changes
+            </button>
+        </form>
+    </div>
+</div>
+    </div>
+
+    <script>
+    // === SCRIPT FOR "ADD PRODUCT" POPUP ===
+    const openBtn = document.getElementById('openPopupBtn');
+    const closeBtn = document.getElementById('closePopupBtn');
+    const popup = document.getElementById('popup');
+
+    if(openBtn){
+        openBtn.addEventListener('click', () => popup.classList.remove('hidden'));
+    }
+    if(closeBtn){
+        closeBtn.addEventListener('click', () => popup.classList.add('hidden'));
+    }
+    if(popup){
+        popup.addEventListener('click', (e) => {
+            if(e.target.id === 'popup') popup.classList.add('hidden');
+        });
+    }
+
+    // === SCRIPT FOR "EDIT PRODUCT" POPUP ===
+    const editPopup = document.getElementById('editPopup');
+    const closeEditBtn = document.getElementById('closeEditPopupBtn');
+    
+    function openEditPopup(productId) {
+        fetch(`/get_product_data/${productId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                document.getElementById('edit-name').value = data.name;
+                document.getElementById('edit-color').value = data.color;
+                document.getElementById('edit-brand').value = data.brand;
+                document.getElementById('edit-size').value = data.size;
+                document.getElementById('edit-price').value = data.price;
+                document.getElementById('edit-quantity').value = data.quantity;
+                document.getElementById('edit-collection').value = data.collection_id;
+                document.getElementById('edit-description').value = data.description;
+
+                const editForm = document.getElementById('editProductForm');
+                editForm.action = `/update_product/${productId}/`;
+                document.getElementById('edit-condition').value = data.condition; 
+                document.getElementById('edit-external_link').value = data.external_link;
+
+                document.getElementById('editPopup').classList.remove('hidden');
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    if(closeEditBtn){
+        closeEditBtn.addEventListener('click', () => editPopup.classList.add('hidden'));
+    }
+    if(editPopup){
+        editPopup.addEventListener('click', (e) => {
+            if(e.target.id === 'editPopup') editPopup.classList.add('hidden');
+        });
+    }
+    </script>
+</body>
+</html>

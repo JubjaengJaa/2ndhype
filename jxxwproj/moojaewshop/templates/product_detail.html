@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Home</title>
+    <link href="https://unpkg.com/tailwindcss@^1.0/dist/tailwind.min.css" rel="stylesheet">
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in-out forwards; }
+
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            background-color: #ffffff;
+        }
+        .product-card:hover {
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+        .product-title { transition: color 0.3s ease; }
+        .product-card:hover .product-title { color: #d53f8c; }
+    </style>
+</head>
+
+<body class="bg-white ">
+    <header class="bg-white shadow-lg border-b border-gray-200 sticky top-0 z-40">
+        <div class="container mx-auto p-4">
+            <div class="flex items-center justify-between gap-4">
+                
+                <a href="{% url 'Showpage' %}">
+                <img src="{% static 'image/2logo.png' %}" alt="Description" style="height: 70px; width: 170px;">
+            </a>
+
+                <div class="hidden md:flex items-center space-x-4 flex-shrink-0">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'Userprofile' %}" class="bg-black text-white px-4 py-2 rounded-3xl hover:bg-amber-950 inline-flex items-center gap-x-2 ">Welcome, {{ user.username }}</a>
+                        <span class="text-gray-300">|</span>
+                        <form action="{% url 'logout' %}" method="post" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="text-gray-700 hover:text-black-600 hover:underline">Log Out</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" 
+                            class="bg-black text-white px-4 py-2 rounded-3xl hover:bg-amber-950 inline-flex items-center gap-x-2">
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-5.5-2.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM10 12a5.99 5.99 0 0 0-4.793 2.39A6.483 6.483 0 0 0 10 16.5a6.483 6.483 0 0 0 4.793-2.11A5.99 5.99 0 0 0 10 12Z" clip-rule="evenodd" />
+                            </svg>
+                        
+                            <span>Log In</span>
+                        </a>
+                        <span>|</span>
+                        <a href="{% url 'register' %}" class="bg-black text-white px-4 py-2 rounded-3xl hover:bg-amber-950 inline-flex items-center gap-x-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path d="M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6.25 8.75a.75.75 0 0 0-1.5 0v1.5h-1.5a.75.75 0 0 0 0 1.5h1.5v1.5a.75.75 0 0 0 1.5 0v-1.5h1.5a.75.75 0 0 0 0-1.5h-1.5v-1.5Z" /><path d="M3.105 14.868a6.953 6.953 0 0 1 1.423-.924l.02-.012a8.038 8.038 0 0 1 7.23 0l.02.012a6.953 6.953 0 0 1 1.423.924A8.982 8.982 0 0 1 18 18.75a.75.75 0 0 1-1.5 0A7.482 7.482 0 0 0 12.25 12a7.482 7.482 0 0 0-4.25 6.75a.75.75 0 0 1-1.5 0A8.982 8.982 0 0 1 3.105 14.868Z" /></svg>
+                            <span>Register</span>
+                        </a>
+                    {% endif %}
+                    
+                </div>
+            </div>
+        </div>
+    </header>
+
+    
+    <main class="container mx-auto my-10 px-4">
+        
+        <nav class="text-sm mb-6 text-gray-500">
+            <a href="{% url 'Showpage' %}" class="hover:text-amber-950 hover:font-semibold">Home</a>
+            <span class="mx-2">/</span>
+            <a href="{% url 'Showpage' %}?collection={{ product.collection.id }}" class="hover:text-amber-950 hover:font-semibold">{{ product.collection.name }}</a>
+            <span class="mx-2">/</span>
+            <span class="font-semibold text-gray-700 hover:text-amber-950 hover:font-semibold ">{{ product.name }}</span>
+        </nav>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            
+            <div class="bg-white p-6 rounded-3xl shadow-3xl flex items-center justify-center">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                          class="max-w-full max-h-[75vh] object-contain rounded-3xl shadow-md border-amber-">
+                {% else %}
+                    <div class="w-full h-96 bg-gray-200 flex items-center justify-center rounded-md">
+                        <span class="text-gray-500">No image available</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div>
+                <span class="inline-block bg-pink-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full mb-2">
+                    {{ product.collection.name }}
+                </span>
+                
+                <h1 class="text-4xl font-extrabold text-gray-900 tracking-tight mb-3">{{ product.name }}</h1>
+                
+                <p class="text-5xl font-bold text-gray-800 mb-6">฿{{ product.price|floatformat:0 }}</p>
+                
+                <p class="text-gray-600 leading-relaxed mb-6">{{ product.description }}</p>
+
+                <div class="border-t border-gray-200 pt-6">
+                    <dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+                        <div>
+                            <dt class="font-medium text-gray-500">Brand</dt>
+                            <dd class="text-gray-800 font-semibold">{{ product.brand }}</dd>
+                        </div>
+                        <div>
+                            <dt class="font-medium text-gray-500">Color</dt>
+                            <dd class="text-gray-800 font-semibold">{{ product.color }}</dd>
+                        </div>
+                        <div>
+                            <dt class="font-medium text-gray-500">Size</dt>
+                            <dd class="text-gray-800 font-semibold">{{ product.size }}</dd>
+                        </div>
+                        <div>
+    <dt class="font-medium text-gray-500">Condition</dt>
+    <dd class="text-gray-800 font-semibold">{{ product.get_condition_display }}</dd>
+</div>
+                    </dl>
+                </div>
+
+                <div class="mt-8">
+        {% if product.quantity > 0 %}
+            <p class="text-sm text-green-600 font-semibold mb-2">✓ In Stock</p>
+           <a href="{{ product.external_link }}" 
+   target="_blank" rel="noopener noreferrer"
+   class="inline-flex items-center justify-center w-full bg-black text-white py-4 px-6 rounded-lg font-bold text-lg hover:bg-gray-800 transition duration-300 shadow-md">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mr-2">
+        <path d="M2.25 2.25a.75.75 0 0 0 0 1.5h1.386c.17 0 .318.114.362.278l2.558 9.592a3.752 3.752 0 0 0-2.806 3.63c0 .414.336.75.75.75h15.75a.75.75 0 0 0 0-1.5H5.378A2.25 2.25 0 0 1 7.5 15h11.218a.75.75 0 0 0 .674-.421 60.358 60.358 0 0 0 2.46-5.234.75.75 0 0 0-.674-.978H5.986l-1.42-5.323A.75.75 0 0 0 3.636 2.25H2.25ZM3.75 20.25a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM16.5 20.25a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0Z" />
+    </svg>
+      
+    <span>Visit Shop</span>
+</a>
+        {% else %}
+            <p class="text-lg text-red-600 font-bold">Out of Stock</p>
+        {% endif %}
+    </div>
+            </div>
+            
+        </div>
+        
+        <div class="mt-16">
+            <h2 class="text-2xl font-bold mb-6 text-gray-900 border-b pb-2">Similar Products</h2>
+        
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-6">
+                
+                {% for p in similar_products %}
+                    
+                    {% include '_product_card.html' with product=p %}
+                    
+                {% empty %}
+                    <p class="text-gray-500 col-span-full text-center py-8">No Similar Products</p>
+                {% endfor %}
+                
+            </div>
+        </div>
+        </main>
+
+</body>
+</html>
